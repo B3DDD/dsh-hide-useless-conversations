@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Hide useless conversations",
-    "description": "Prune context manually or automatically — the feature you'll wish you had by the time you've burned 3 billion tokens. Take useless conversations out of later model context: collapse a message from the transcript while keeping it in context, or hide it from both the transcript and later context while keeping the raw log intact. The topic panel groups history into editable topic options so you can pick one main thread, reassign segments, and collapse or hide whole branches. Manual pruning ships now; automatic pruning is the planned next step.",
+    "description": "Prune context manually or automatically — a heartfelt realization after burning 5 billion tokens. Take useless conversations out of later model context: collapse a message from the transcript while keeping it in context, or hide it from both the transcript and later context while keeping the raw log intact. The topic panel groups history into editable topic options so you can pick one main thread, reassign segments, and collapse or hide whole branches. Manual fold / hide ships now; delete and automatic pruning are planned next steps.",
     "detail": "docs/DETAIL.md"
   }
 }
