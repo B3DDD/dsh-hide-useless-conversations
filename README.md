@@ -13,14 +13,11 @@
 ## 安装
 
 ```sh
-# npm
-dsh plugin add dsh-hide-useless-conversations
-
-# 或直接从 GitHub 安装
+# 直接从 GitHub 安装（当前发布方式）
 dsh plugin add github:B3DDD/dsh-hide-useless-conversations
 ```
 
-也可以在 **DSH → 插件 → 添加插件** 中填写本仓库地址。Desktop 端本地开发版与公开发布版包名不同，请勿同时启用两份。
+也可以在 **DSH → 插件 → 添加插件** 中填写本仓库地址，或下载 [v0.1.0 Release](https://github.com/B3DDD/dsh-hide-useless-conversations/releases/tag/v0.1.0) 中的预构建 tarball 安装。npm 包发布尚未完成，请先使用 GitHub 安装。Desktop 端本地开发版与公开发布版包名不同，请勿同时启用两份。
 
 ## 为什么需要它
 
