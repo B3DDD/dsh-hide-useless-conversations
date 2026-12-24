@@ -1,5 +1,7 @@
 # Changelog
 
+> **手动或自动地给上下文剪枝——烧到30亿TOKEN时就认为非常必要的功能。**
+
 ## 0.1.0 — 2026-12-24
 
 Initial public release.
