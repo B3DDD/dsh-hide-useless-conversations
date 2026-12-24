@@ -2,6 +2,12 @@
 
 > **手动或自动地给上下文剪枝——烧了50亿TOKEN之后发自灵魂深处的感触！**
 
+## 0.1.1 — 2026-12-24
+
+- Published to npm as `dsh-hide-useless-conversations@0.1.1`.
+- Refreshed the npm-facing README and install instructions now that the npm package is available.
+- No runtime behavior changes from 0.1.0.
+
 ## 0.1.0 — 2026-12-24
 
 Initial public release.

@@ -1,6 +1,6 @@
 {
   "name": "dsh-hide-useless-conversations",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "手动或自动地给上下文剪枝——烧了50亿TOKEN之后发自灵魂深处的感触！Hide useless conversations in DeepSeek Harness: collapse a message from the transcript or hide it from later model context, then curate topics, pick a main thread, and batch-collapse or hide branches.",
   "license": "MIT",

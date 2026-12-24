@@ -10,7 +10,7 @@
 
 一个给 **DeepSeek Harness（DSH）** 的社区插件。它不删除任何日志，只是在每条消息的操作栏里多给两个动作：**折叠**，眼不见为净但仍留在上下文；**隐藏**，同时移出后续模型上下文。再往上，是一块按主题整理、批量折叠分支的管理面板。
 
-> 当前版本 `0.1.0`，要求 DSH `0.3.0-rc.4` 或同一兼容系列，MIT 开源。v0.1.0 已实现**手动**折叠 / 隐藏与主题整理；**自动剪枝**是正在推进的设计目标。
+> 当前版本 `0.1.1`，要求 DSH `0.3.0-rc.4` 或同一兼容系列，MIT 开源。v0.1.x 已实现**手动**折叠 / 隐藏与主题整理；**自动剪枝**是正在推进的设计目标。
 
 ## 安装
 
@@ -22,7 +22,7 @@ dsh plugin add dsh-hide-useless-conversations
 dsh plugin add github:B3DDD/dsh-hide-useless-conversations
 ```
 
-也可以在 **DSH → 插件 → 添加插件** 中填写本仓库地址，或下载 [v0.1.0 Release](https://github.com/B3DDD/dsh-hide-useless-conversations/releases/tag/v0.1.0) 中的预构建 tarball 安装。Desktop 端本地开发版与公开发布版包名不同，请勿同时启用两份。
+也可以在 **DSH → 插件 → 添加插件** 中填写本仓库地址，或下载 [v0.1.1 Release](https://github.com/B3DDD/dsh-hide-useless-conversations/releases/tag/v0.1.1) 中的预构建 tarball 安装。Desktop 端本地开发版与公开发布版包名不同，请勿同时启用两份。
 
 ## 为什么需要它
 
@@ -36,7 +36,7 @@ dsh plugin add github:B3DDD/dsh-hide-useless-conversations
 
 ### 规划：自动剪枝
 
-当前 `0.1.0` 不自动执行隐藏，也不删除任何消息或原始日志。上游原生提案里的下一步设计目标：
+当前 `0.1.x` 不自动执行隐藏，也不删除任何消息或原始日志。上游原生提案里的下一步设计目标：
 
 - 上游原生集成提案与讨论：[deepseek-harness#16464](https://github.com/deepseek-ai/deepseek-harness/discussions/16464)
 - 在 turn 结束、主线切换、上下文占用接近阈值或执行 `/prune` 时，识别已完成的旁支。
