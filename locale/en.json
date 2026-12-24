@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Hide useless conversations",
+    "description": "Take useless conversations out of context: collapse a message to hide it from the transcript while keeping it in later model context, or hide it from both transcript and later context while keeping the raw log intact. The topic panel groups history into editable topic options so you can pick one main thread, reassign segments, and collapse or hide whole branches.",
+    "detail": "docs/DETAIL.md"
+  }
+}
