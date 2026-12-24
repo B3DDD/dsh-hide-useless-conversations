@@ -35,6 +35,7 @@ dsh plugin add github:B3DDD/dsh-hide-useless-conversations
 
 当前 `0.1.0` 不自动执行隐藏。下一步的设计目标是让「哪些支线已经完成」的判断变便宜，但把最终控制权留给用户：
 
+- 上游原生集成提案与讨论：[deepseek-harness#16464](https://github.com/deepseek-ai/deepseek-harness/discussions/16464)
 - 在 turn 结束、主线切换、上下文占用接近阈值或执行 `/prune` 时，识别已完成的旁支。
 - 默认只给建议（「将折叠 / 隐藏 N 段，预计节省 X token」），用户一键确认。
 - 可选自动模式先从**自动折叠旧分支**开始；自动隐藏需显式开启、达到置信门槛、记录原因，并保证 pin / 手动恢复永远覆盖自动决策。
