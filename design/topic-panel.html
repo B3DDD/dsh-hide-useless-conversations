@@ -1,0 +1,307 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280, initial-scale=1">
+<title>主题管理面板 · 隐藏无用对话</title>
+<link rel="stylesheet" href="pruner-ui.css">
+<style>
+  :root {
+    /* Light-theme aliases exposed by DSH to client plugins. */
+    --dsw-alias-bg-base: #f7f8fb;
+    --dsw-alias-bg-layer-1: #f3f5f9;
+    --dsw-alias-bg-layer-2: #e9edf4;
+    --dsw-alias-bg-overlay: #ffffff;
+    --dsw-alias-border-l1: rgba(18, 25, 40, .10);
+    --dsw-alias-border-l2: rgba(18, 25, 40, .19);
+    --dsw-alias-brand-primary: #4d6bfe;
+    --dsw-alias-label-primary: #141923;
+    --dsw-alias-label-secondary: #5f6878;
+    --dsw-alias-state-error-primary: #d6404a;
+    --dsw-alias-state-warn-primary: #b16c0b;
+    --dsw-alias-state-success-primary: #15835b;
+    --dsw-alias-state-idle-primary: #8893a5;
+  }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1280px; min-height: 1100px; padding: 34px 0 24px; box-sizing: border-box;
+    background:
+      radial-gradient(720px 460px at 14% 3%, rgba(49,87,245,.16), transparent 66%),
+      radial-gradient(680px 520px at 88% 92%, rgba(217,67,76,.10), transparent 68%),
+      #e9eef7;
+    font-family: "Noto Sans SC", "Segoe UI", sans-serif;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(90deg, rgba(19,23,34,.04) 1px, transparent 1px),
+      linear-gradient(180deg, rgba(19,23,34,.04) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse at 50% 45%, black 20%, transparent 78%);
+  }
+  .cp-modal-root.demo {
+    position: relative; inset: auto; z-index: 1; display: flex; flex-direction: column; align-items: center;
+    gap: 15px; padding: 0; background: transparent; backdrop-filter: none; min-height: 0;
+  }
+  .cp-modal.demo {
+    width: 1014px; max-height: none !important; overflow: visible !important; border-radius: 20px;
+    box-shadow: 0 34px 90px rgba(19,23,34,.22), 0 3px 8px rgba(19,23,34,.08);
+  }
+  .cp-modal.demo .cp-body { overflow: visible !important; }
+  .demo-caption {
+    color: #647087; font-family: "Cascadia Mono", Consolas, monospace; font-size: 10px; line-height: 1.5;
+    letter-spacing: .12em; text-transform: uppercase; text-align: center;
+  }
+  .demo-caption b { color: #30394b; font-weight: 600; }
+</style>
+</head>
+<body>
+<!--
+  A faithful static render of the real TopicPanel using production CSS
+  (design/pruner-ui.css, synced verbatim from client.js). All conversations
+  below are invented sample data for marketplace screenshots.
+-->
+<div class="cp-modal-root demo">
+  <div class="cp-modal demo" role="img" aria-label="隐藏无用对话 主题管理面板界面示意">
+    <div class="cp-head">
+      <div class="cp-head-row">
+        <div class="cp-title-wrap">
+          <div class="cp-mark">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 8.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M6.5 21.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M8.8 7.2 20 18.5"/><path d="M8.8 16.8 20 5.5"/></svg>
+          </div>
+          <div class="cp-head-copy">
+            <div class="cp-eyebrow">HIDE USELESS CONVERSATIONS</div>
+            <h2 class="cp-title" id="cp-panel-title">隐藏无用对话</h2>
+            <p class="cp-subtitle">把无用的对话从上下文里拿出来，把注意力留给主线。</p>
+          </div>
+        </div>
+        <button type="button" class="cp-close" aria-label="关闭隐藏无用对话面板">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="cp-stats" aria-label="隐藏无用对话统计">
+        <span class="cp-stat"><strong>18</strong>对话段落</span>
+        <span class="cp-stat" data-tone="context"><strong>13</strong>仍在上下文</span>
+        <span class="cp-stat" data-tone="collapsed"><strong>2</strong>已折叠</span>
+        <span class="cp-stat" data-tone="hidden"><strong>5</strong>不在上下文</span>
+      </div>
+    </div>
+    <div class="cp-body">
+      <section class="cp-section" aria-labelledby="cp-topics-heading">
+        <div class="cp-section-head">
+          <div>
+            <h3 class="cp-section-title" id="cp-topics-heading">主题选项</h3>
+            <p class="cp-section-note">由 deepseek-account/deepseek-v4-flash 归纳 · 已手动调整 · 默认第一个为主干，可随时更改</p>
+          </div>
+          <div class="cp-section-tools">
+            <button type="button" class="cp-btn">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M6.1 8.2A7.5 7.5 0 0 1 19.3 10"/><path d="M17.9 15.8A7.5 7.5 0 0 1 4.7 14"/></svg>
+              重新整理
+            </button>
+            <button type="button" class="cp-btn">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+              新建主题
+            </button>
+          </div>
+        </div>
+
+        <div class="cp-topic-grid">
+          <!-- main topic -->
+          <article class="cp-topic" data-main="true">
+            <div class="cp-topic-top">
+              <span class="cp-main-toggle"><span class="cp-radio" data-on="true"></span><span>主干内容</span></span>
+              <span class="cp-topic-top-spacer"></span>
+              <button type="button" class="cp-card-icon-btn" title="重命名主题">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>
+              </button>
+              <button type="button" class="cp-card-icon-btn" data-danger title="删除主题">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6.5 7l.8 13h9.4l.8-13"/><path d="M10 11v5"/><path d="M14 11v5"/></svg>
+              </button>
+            </div>
+            <button type="button" class="cp-topic-title-btn">发布 DSH 插件</button>
+            <p class="cp-topic-summary">从功能取舍、实现到 GitHub 发布与市场提交，决定这个插件最终交付什么。</p>
+            <div class="cp-topic-meta"><span>6 个段落</span><span>在上下文 6</span></div>
+            <div class="cp-topic-actions">
+              <span class="cp-main-pill">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.2 4.2L19 7"/></svg>
+                当前主干
+              </span>
+              <button type="button" class="cp-btn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h16"/><path d="M4 16.5h16"/><path d="m8.5 4 3.5 3.5L15.5 4"/><path d="m8.5 20 3.5-3.5 3.5 3.5"/></svg>折叠</button>
+              <button type="button" class="cp-btn" data-danger><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 10.7a2 2 0 0 0 2.7 2.7"/><path d="M9.9 5.2A10.6 10.6 0 0 1 12 5c5.4 0 9 5.2 9.5 7-.3 1.1-1.3 2.8-2.9 4.3"/><path d="M6.2 6.3C4.3 7.7 3 9.7 2.5 12c.6 2.3 4.2 7 9.5 7 1.4 0 2.7-.3 3.8-.8"/></svg>隐藏</button>
+            </div>
+          </article>
+
+          <!-- branch: npm 2FA -->
+          <article class="cp-topic">
+            <div class="cp-topic-top">
+              <span class="cp-main-toggle"><span class="cp-radio"></span><span>分支内容</span></span>
+              <span class="cp-topic-top-spacer"></span>
+              <span class="cp-chip">分支</span>
+              <button type="button" class="cp-card-icon-btn" title="重命名主题"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg></button>
+              <button type="button" class="cp-card-icon-btn" data-danger title="删除主题"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6.5 7l.8 13h9.4l.8-13"/><path d="M10 11v5"/><path d="M14 11v5"/></svg></button>
+            </div>
+            <button type="button" class="cp-topic-title-btn">npm 2FA 与 Passkey</button>
+            <p class="cp-topic-summary">在新版 npm 发布验证里，确认 Windows Hello 与 Passkey 要怎么选。</p>
+            <div class="cp-topic-meta"><span>5 个段落</span><span>在上下文 4</span><span class="cp-chip" data-tone="hidden">已隐藏 1</span></div>
+            <div class="cp-topic-actions">
+              <button type="button" class="cp-btn" data-primary>设为主干</button>
+              <button type="button" class="cp-btn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h16"/><path d="M4 16.5h16"/><path d="m8.5 4 3.5 3.5L15.5 4"/><path d="m8.5 20 3.5-3.5 3.5 3.5"/></svg>折叠</button>
+              <button type="button" class="cp-btn" data-danger><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 10.7a2 2 0 0 0 2.7 2.7"/><path d="M9.9 5.2A10.6 10.6 0 0 1 12 5c5.4 0 9 5.2 9.5 7-.3 1.1-1.3 2.8-2.9 4.3"/><path d="M6.2 6.3C4.3 7.7 3 9.7 2.5 12c.6 2.3 4.2 7 9.5 7 1.4 0 2.7-.3 3.8-.8"/></svg>隐藏</button>
+              <button type="button" class="cp-btn" data-soft><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12C3.1 9.7 6.6 5 12 5s8.9 4.7 9.5 7c-.6 2.3-4.1 7-9.5 7S3.1 14.3 2.5 12Z"/><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/></svg>恢复显示</button>
+            </div>
+          </article>
+
+          <!-- branch: DNS -->
+          <article class="cp-topic">
+            <div class="cp-topic-top">
+              <span class="cp-main-toggle"><span class="cp-radio"></span><span>分支内容</span></span>
+              <span class="cp-topic-top-spacer"></span>
+              <span class="cp-chip">分支</span>
+              <button type="button" class="cp-card-icon-btn" title="重命名主题"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg></button>
+              <button type="button" class="cp-card-icon-btn" data-danger title="删除主题"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6.5 7l.8 13h9.4l.8-13"/><path d="M10 11v5"/><path d="M14 11v5"/></svg></button>
+            </div>
+            <button type="button" class="cp-topic-title-btn">DNS 只走 IPv4 排查</button>
+            <p class="cp-topic-summary">定位 AAAA 记录导致的解析路径，临时迁回 IPv4 的步骤。</p>
+            <div class="cp-topic-meta"><span>4 个段落</span><span>在上下文 2</span><span class="cp-chip" data-tone="hidden">已隐藏 2</span></div>
+            <div class="cp-topic-actions">
+              <button type="button" class="cp-btn" data-primary>设为主干</button>
+              <button type="button" class="cp-btn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h16"/><path d="M4 16.5h16"/><path d="m8.5 4 3.5 3.5L15.5 4"/><path d="m8.5 20 3.5-3.5 3.5 3.5"/></svg>折叠</button>
+              <button type="button" class="cp-btn" data-danger><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 10.7a2 2 0 0 0 2.7 2.7"/><path d="M9.9 5.2A10.6 10.6 0 0 1 12 5c5.4 0 9 5.2 9.5 7-.3 1.1-1.3 2.8-2.9 4.3"/><path d="M6.2 6.3C4.3 7.7 3 9.7 2.5 12c.6 2.3 4.2 7 9.5 7 1.4 0 2.7-.3 3.8-.8"/></svg>隐藏</button>
+              <button type="button" class="cp-btn" data-soft><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12C3.1 9.7 6.6 5 12 5s8.9 4.7 9.5 7c-.6 2.3-4.1 7-9.5 7S3.1 14.3 2.5 12Z"/><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/></svg>恢复显示</button>
+            </div>
+          </article>
+
+          <!-- branch: labels -->
+          <article class="cp-topic">
+            <div class="cp-topic-top">
+              <span class="cp-main-toggle"><span class="cp-radio"></span><span>分支内容</span></span>
+              <span class="cp-topic-top-spacer"></span>
+              <span class="cp-chip">分支</span>
+              <button type="button" class="cp-card-icon-btn" title="重命名主题"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg></button>
+              <button type="button" class="cp-card-icon-btn" data-danger title="删除主题"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6.5 7l.8 13h9.4l.8-13"/><path d="M10 11v5"/><path d="M14 11v5"/></svg></button>
+            </div>
+            <button type="button" class="cp-topic-title-btn">界面文案与按钮措辞</button>
+            <p class="cp-topic-summary">把“剪枝”“收起”这些说法，改得更像用户会说的话。</p>
+            <div class="cp-topic-meta"><span>3 个段落</span><span>在上下文 1</span><span class="cp-chip" data-tone="collapsed">已折叠 2</span></div>
+            <div class="cp-topic-actions">
+              <button type="button" class="cp-btn" data-primary>设为主干</button>
+              <button type="button" class="cp-btn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h16"/><path d="M4 16.5h16"/><path d="m8.5 7.2 3.5-3.5 3.5 3.5"/><path d="m8.5 16.8 3.5 3.5 3.5-3.5"/></svg>展开</button>
+              <button type="button" class="cp-btn" data-danger><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 10.7a2 2 0 0 0 2.7 2.7"/><path d="M9.9 5.2A10.6 10.6 0 0 1 12 5c5.4 0 9 5.2 9.5 7-.3 1.1-1.3 2.8-2.9 4.3"/><path d="M6.2 6.3C4.3 7.7 3 9.7 2.5 12c.6 2.3 4.2 7 9.5 7 1.4 0 2.7-.3 3.8-.8"/></svg>隐藏</button>
+            </div>
+          </article>
+        </div>
+        <p class="cp-section-note" style="margin-top:8px">点击主题标题可筛选下方段落；折叠只收起界面且仍进入上下文，隐藏会同时移出后续上下文。</p>
+      </section>
+
+      <section class="cp-section" aria-labelledby="cp-segments-heading">
+        <div class="cp-section-head cp-seg-head">
+          <div>
+            <h3 class="cp-section-title" id="cp-segments-heading">对话段落</h3>
+            <p class="cp-section-note">共 18 段 · 已归类 18 段 · 未归类 0 段</p>
+          </div>
+          <div class="cp-section-tools"><button type="button" class="cp-btn" data-ghost>全选当前</button></div>
+        </div>
+        <div class="cp-filters" role="group" aria-label="按主题筛选对话段落">
+          <button type="button" class="cp-filter" aria-pressed="true"><span>全部</span><span class="cp-filter-count">18</span></button>
+          <button type="button" class="cp-filter" aria-pressed="false"><span>未归类</span><span class="cp-filter-count">0</span></button>
+          <button type="button" class="cp-filter" aria-pressed="false"><span>发布 DSH 插件</span><span class="cp-filter-count">6</span></button>
+          <button type="button" class="cp-filter" aria-pressed="false"><span>npm 2FA 与 Passkey</span><span class="cp-filter-count">5</span></button>
+          <button type="button" class="cp-filter" aria-pressed="false"><span>DNS 只走 IPv4 排查</span><span class="cp-filter-count">4</span></button>
+          <button type="button" class="cp-filter" aria-pressed="false"><span>界面文案与按钮措辞</span><span class="cp-filter-count">3</span></button>
+        </div>
+        <div class="cp-bulk" data-active="true">
+          <span>已选 <strong>2</strong> 段</span>
+          <select class="cp-select" aria-label="批量归类的目标主题">
+            <option value="">选择目标主题…</option>
+            <option>发布 DSH 插件</option>
+            <option selected>npm 2FA 与 Passkey</option>
+            <option>DNS 只走 IPv4 排查</option>
+            <option>界面文案与按钮措辞</option>
+            <option value="__none__">移出主题（未归类）</option>
+          </select>
+          <button type="button" class="cp-btn" data-primary>归类所选</button>
+          <button type="button" class="cp-btn">移出主题</button>
+          <span class="cp-spacer"></span>
+          <button type="button" class="cp-btn" data-ghost>清空选择</button>
+        </div>
+        <div class="cp-seg-list">
+          <div class="cp-seg" data-display="visible" data-role="user">
+            <span class="cp-seg-check-slot"><input type="checkbox" class="cp-seg-check" checked aria-label="选择第 1 条对话段落"></span>
+            <span class="cp-avatar" data-role="user" aria-hidden="true">你</span>
+            <div class="cp-seg-main">
+              <p class="cp-seg-text">我们给 DSH 写一个能手动收起对话的插件吧：把已经解决的小问题，从注意力和上下文里拿走。</p>
+              <div class="cp-seg-meta"><span title="日志位置 #12">#1</span><span class="cp-chip">在上下文</span><span class="cp-chip" data-tone="main">主干</span></div>
+            </div>
+            <div class="cp-seg-side">
+              <select class="cp-select cp-seg-select" aria-label="第 1 条对话段落所属主题">
+                <option>未归类</option><option selected>发布 DSH 插件</option><option>npm 2FA 与 Passkey</option><option>DNS 只走 IPv4 排查</option><option>界面文案与按钮措辞</option>
+              </select>
+            </div>
+          </div>
+          <div class="cp-seg" data-display="visible" data-role="assistant">
+            <span class="cp-seg-check-slot"><input type="checkbox" class="cp-seg-check" aria-label="选择第 2 条对话段落"></span>
+            <span class="cp-avatar" data-role="assistant" aria-hidden="true">AI</span>
+            <div class="cp-seg-main">
+              <p class="cp-seg-text">可以。入口就放在每条消息的操作栏里：折叠只收起界面，隐藏再让它退出后续上下文。</p>
+              <div class="cp-seg-meta"><span title="日志位置 #21">#2</span><span class="cp-chip">在上下文</span><span class="cp-chip" data-tone="main">主干</span></div>
+            </div>
+            <div class="cp-seg-side">
+              <select class="cp-select cp-seg-select" aria-label="第 2 条对话段落所属主题">
+                <option>未归类</option><option selected>发布 DSH 插件</option><option>npm 2FA 与 Passkey</option><option>DNS 只走 IPv4 排查</option><option>界面文案与按钮措辞</option>
+              </select>
+            </div>
+          </div>
+          <div class="cp-seg" data-display="hidden" data-role="user">
+            <span class="cp-seg-check-slot"><input type="checkbox" class="cp-seg-check" checked aria-label="选择第 5 条对话段落"></span>
+            <span class="cp-avatar" data-role="user" aria-hidden="true">你</span>
+            <div class="cp-seg-main">
+              <p class="cp-seg-text">npm 的 Passkey 绑定到底在哪里设置？新版页面好像不再给普通验证器了。</p>
+              <div class="cp-seg-meta"><span title="日志位置 #186">#5</span><span class="cp-chip" data-tone="hidden">已隐藏</span><span class="cp-chip" data-tone="hidden">不在上下文</span><span class="cp-chip">分支</span></div>
+            </div>
+            <div class="cp-seg-side">
+              <select class="cp-select cp-seg-select" aria-label="第 5 条对话段落所属主题">
+                <option>未归类</option><option>发布 DSH 插件</option><option selected>npm 2FA 与 Passkey</option><option>DNS 只走 IPv4 排查</option><option>界面文案与按钮措辞</option>
+              </select>
+              <button type="button" class="cp-btn cp-seg-state-btn" data-soft><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12C3.1 9.7 6.6 5 12 5s8.9 4.7 9.5 7c-.6 2.3-4.1 7-9.5 7S3.1 14.3 2.5 12Z"/><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/></svg>恢复显示</button>
+            </div>
+          </div>
+          <div class="cp-seg" data-display="collapsed" data-role="assistant">
+            <span class="cp-seg-check-slot"><input type="checkbox" class="cp-seg-check" aria-label="选择第 9 条对话段落"></span>
+            <span class="cp-avatar" data-role="assistant" aria-hidden="true">AI</span>
+            <div class="cp-seg-main">
+              <p class="cp-seg-text">按钮就叫“折叠”和“隐藏”吧，别用行话。隐藏前也提醒一下，别让人误操作。</p>
+              <div class="cp-seg-meta"><span title="日志位置 #318">#9</span><span class="cp-chip" data-tone="collapsed">已折叠</span><span class="cp-chip">在上下文</span><span class="cp-chip">分支</span></div>
+            </div>
+            <div class="cp-seg-side">
+              <select class="cp-select cp-seg-select" aria-label="第 9 条对话段落所属主题">
+                <option>未归类</option><option>发布 DSH 插件</option><option>npm 2FA 与 Passkey</option><option>DNS 只走 IPv4 排查</option><option selected>界面文案与按钮措辞</option>
+              </select>
+              <button type="button" class="cp-btn cp-seg-state-btn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h16"/><path d="M4 16.5h16"/><path d="m8.5 7.2 3.5-3.5 3.5 3.5"/><path d="m8.5 16.8 3.5 3.5 3.5-3.5"/></svg>展开</button>
+            </div>
+          </div>
+          <div class="cp-seg" data-display="visible" data-role="assistant">
+            <span class="cp-seg-check-slot"><input type="checkbox" class="cp-seg-check" aria-label="选择第 12 条对话段落"></span>
+            <span class="cp-avatar" data-role="assistant" aria-hidden="true">AI</span>
+            <div class="cp-seg-main">
+              <p class="cp-seg-text">AAAA 记录会让 DNS 同时走 IPv6；只保留 A 记录后，解析就固定在 IPv4 了。</p>
+              <div class="cp-seg-meta"><span title="日志位置 #402">#12</span><span class="cp-chip" data-tone="hidden">不在上下文</span><span class="cp-chip">分支</span></div>
+            </div>
+            <div class="cp-seg-side">
+              <select class="cp-select cp-seg-select" aria-label="第 12 条对话段落所属主题">
+                <option>未归类</option><option>发布 DSH 插件</option><option>npm 2FA 与 Passkey</option><option selected>DNS 只走 IPv4 排查</option><option>界面文案与按钮措辞</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="cp-footnote">
+        <span class="cp-footnote-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/><path d="M12 11v6"/><path d="M12 7.5v.2"/></svg></span>
+        <span><strong>折叠</strong>：只从界面收起，仍进入后续上下文，随时可展开。<strong>隐藏</strong>：同时从界面与后续上下文移出；原始日志完整保留，但不会自动回到上下文。隐藏后的「仅恢复显示」只用于回看。</span>
+      </div>
+    </div>
+  </div>
+  <div class="demo-caption"><b>界面示意 · 示例对话与样例数据</b> &nbsp;/&nbsp; UI PREVIEW WITH SAMPLE DATA</div>
+</div>
+</body>
+</html>

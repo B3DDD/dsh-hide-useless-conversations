@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1200, initial-scale=1">
+<title>隐藏无用对话 · Cover</title>
+<link rel="stylesheet" href="visual.css">
+<style>
+  body { width: 1200px; height: 630px; overflow: hidden; background: var(--paper); }
+  .cover {
+    position: relative; width: 1200px; height: 630px; overflow: hidden;
+    padding: 34px 50px 24px;
+  }
+  .cover::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(90deg, rgba(19,23,34,.055) 1px, transparent 1px),
+      linear-gradient(180deg, rgba(19,23,34,.055) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: linear-gradient(105deg, rgba(0,0,0,.72), transparent 60%);
+  }
+  .cover::after {
+    content: ""; position: absolute; right: -140px; top: -200px; width: 680px; height: 680px; border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, rgba(49,87,245,.13), rgba(49,87,245,.045) 47%, transparent 69%);
+    pointer-events: none;
+  }
+  header { position: relative; z-index: 4; display: flex; align-items: flex-start; justify-content: space-between; }
+  .meta { text-align: right; font-family: var(--mono); font-size: 10px; line-height: 1.7; letter-spacing: .1em; color: var(--muted); }
+  .meta b { color: var(--ink); font-weight: 600; }
+  main { position: relative; z-index: 3; display: flex; align-items: flex-start; gap: 22px; height: 500px; padding-top: 29px; }
+  .copy { width: 510px; flex: none; }
+  .copy h1 {
+    margin: 14px 0 16px -2px; font-family: var(--serif); font-weight: 900;
+    font-size: 69px; line-height: 1.14; letter-spacing: -.04em; color: var(--ink);
+  }
+  .copy h1 .mark {
+    background: linear-gradient(transparent 68%, var(--amber) 68%, var(--amber) 93%, transparent 93%);
+    padding: 0 5px 0 0;
+  }
+  .copy h1 .blue { color: var(--blue); }
+  .dek { margin: 0; max-width: 494px; font-size: 17.5px; line-height: 1.72; font-weight: 450; color: var(--ink-2); letter-spacing: .005em; }
+  .dek b { font-weight: 750; }
+  .dek .b { color: var(--blue); }
+  .dek .c { color: var(--coral-deep); }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px 8px; margin-top: 19px; width: 482px; }
+  .chips .pill { min-height: 30px; padding: 5px 11px 6px; font-size: 12.5px; }
+  .chips .pill.hide { border-color: color-mix(in srgb, var(--coral) 55%, white); color: var(--coral-deep); background: var(--coral-soft); }
+  .chips .pill.fold { border-color: color-mix(in srgb, var(--blue) 45%, white); color: var(--blue-deep); background: var(--blue-soft); }
+
+  .art { position: relative; flex: 1; height: 484px; min-width: 0; }
+  .ghost-fold, .ghost-eye { position: absolute; pointer-events: none; color: var(--blue); opacity: .11; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+  .ghost-fold { width: 300px; height: 300px; right: -52px; top: -35px; transform: rotate(11deg); stroke-width: .62; }
+  .ghost-eye { width: 370px; height: 370px; left: -32px; bottom: -85px; color: var(--coral); opacity: .085; transform: rotate(-7deg); stroke-width: .6; }
+  .art-label { position: absolute; left: 14px; top: 2px; display: flex; align-items: center; gap: 9px; }
+  .art-label .num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 7px; background: var(--ink); color: #fff; font-family: var(--mono); font-size: 10px; font-weight: 600; }
+  .art-label .cn { font-size: 13px; font-weight: 650; color: var(--ink-2); }
+  .art-label .en { font-family: var(--mono); font-size: 9.5px; letter-spacing: .1em; color: var(--faint); }
+
+  .toolbar-card {
+    position: absolute; z-index: 2; left: 4px; top: 46px; width: 556px; padding: 20px 19px 19px;
+    background: var(--surface); border: 1px solid rgba(19,23,34,.09); border-radius: 22px;
+    box-shadow: 0 30px 65px rgba(19,23,34,.16), 0 3px 0 rgba(19,23,34,.05); transform: rotate(-1.35deg);
+  }
+  .msg-preview { display: flex; align-items: flex-start; gap: 11px; padding: 0 4px 15px; }
+  .msg-avatar {
+    width: 30px; height: 30px; border-radius: 9px; flex: none; display: flex; align-items: center; justify-content: center;
+    background: var(--blue-soft); color: var(--blue); font-family: var(--mono); font-size: 10px; font-weight: 700;
+  }
+  .msg-lines { flex: 1; padding-top: 3px; }
+  .msg-lines span { display: block; height: 6px; margin-bottom: 8px; border-radius: 99px; background: #e7ecf4; }
+  .msg-lines span:last-child { margin-bottom: 0; }
+  .divider { height: 1px; background: var(--line-soft); margin: 0 2px 11px; }
+  .bar { display: flex; align-items: flex-start; gap: 6px; padding: 0 2px; }
+  .tool {
+    width: 26px; height: 40px; flex: none; display: flex; align-items: center; justify-content: center;
+    color: #6f788a; margin-top: 0;
+  }
+  .tool svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .usage { display: flex; align-items: center; gap: 5px; height: 40px; flex: none; color: #6f788a; white-space: nowrap; }
+  .usage svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .usage span { font-size: 11.5px; letter-spacing: .01em; }
+  .clock { display: flex; align-items: center; height: 40px; color: #7b8494; font-size: 11.5px; white-space: nowrap; padding-left: 1px; }
+  .focus-action { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 92px; flex: none; }
+  .focus-btn {
+    width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex: none;
+  }
+  .focus-btn svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+  .focus-action.fold .focus-btn { background: var(--blue); color: #fff; box-shadow: 0 7px 15px rgba(49,87,245,.27); }
+  .focus-action.hide .focus-btn { background: var(--coral-soft); color: var(--coral); border: 1px solid #f1bfc2; }
+  .focus-copy { text-align: center; white-space: nowrap; line-height: 1.25; }
+  .focus-copy b { display: block; font-size: 14px; font-weight: 800; margin-bottom: 2px; }
+  .focus-copy small { display: block; font-size: 10px; font-weight: 500; color: var(--muted); }
+  .focus-action.fold .focus-copy b { color: var(--blue-deep); }
+  .focus-action.hide .focus-copy b { color: var(--coral-deep); }
+
+  .note-pill {
+    position: absolute; z-index: 3; left: 0; top: 366px; display: inline-flex; align-items: center; gap: 9px;
+    padding: 10px 14px 10px 11px; border-radius: 12px; background: #fff; border: 1px solid var(--line);
+    box-shadow: 0 12px 26px rgba(19,23,34,.10); transform: rotate(1deg); font-size: 12.5px; font-weight: 600; color: var(--ink-2);
+  }
+  .note-pill .check { width: 22px; height: 22px; border-radius: 7px; background: var(--blue-soft); color: var(--blue); display: inline-flex; align-items: center; justify-content: center; }
+  .note-pill .check svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .note-pill em { font-style: normal; color: var(--muted); font-weight: 500; }
+  .topic-stamp {
+    position: absolute; z-index: 4; right: -1px; top: 368px; width: 146px; padding: 11px 13px 12px; border-radius: 14px;
+    background: var(--ink); color: #fff; box-shadow: 0 14px 28px rgba(19,23,34,.20); transform: rotate(2.2deg);
+  }
+  .topic-stamp .t1 { font-family: var(--mono); font-size: 8.5px; letter-spacing: .13em; color: #9faac1; margin-bottom: 4px; }
+  .topic-stamp .t2 { font-size: 13px; font-weight: 700; line-height: 1.45; }
+  .topic-stamp .t3 { margin-top: 7px; display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--amber); font-weight: 600; }
+  .topic-stamp .t3 i { display: block; width: 5px; height: 5px; border-radius: 50%; background: var(--amber); }
+  footer { position: absolute; z-index: 4; left: 50px; right: 50px; bottom: 19px; display: flex; align-items: center; justify-content: space-between; font-family: var(--mono); font-size: 9.5px; letter-spacing: .1em; color: var(--muted); }
+  footer b { color: var(--ink); font-weight: 600; }
+  footer .sep { padding: 0 7px; color: var(--blue); }
+</style>
+</head>
+<body>
+<div class="cover">
+  <header>
+    <div class="brand-line">
+      <img src="../icon.svg" alt="">
+      <span class="brand-cn">隐藏无用对话</span>
+      <span class="brand-rule"></span>
+      <span class="brand-en">HIDE USELESS<br>CONVERSATIONS</span>
+    </div>
+    <div class="meta"><b>DSH PLUGIN</b><br>v0.1.0 · MIT · 2026</div>
+  </header>
+  <main>
+    <section class="copy">
+      <div class="eyebrow">MANUAL CONTEXT PRUNING FOR DSH</div>
+      <h1>把<span class="mark">无用对话</span>，<br>从上下文里<br><span class="blue">拿走。</span></h1>
+      <p class="dek"><b class="b">折叠</b>，眼不见为净；<b class="c">隐藏</b>，不再进入后续上下文。<br>把注意力和 token 留给真正的主线。</p>
+      <div class="chips">
+        <span class="pill ink"><span class="dot"></span>折叠 · 仍留在上下文</span>
+        <span class="pill hide"><span class="dot"></span>隐藏 · 移出后续上下文</span>
+        <span class="pill fold">主题选项 · 主干 / 分支</span>
+        <span class="pill soft">原始日志完整保留</span>
+      </div>
+    </section>
+    <section class="art" aria-hidden="true">
+      <svg class="ghost-fold" viewBox="0 0 24 24"><path d="M4 7.5h16"/><path d="M4 16.5h16"/><path d="m8.5 4 3.5 3.5L15.5 4"/><path d="m8.5 20 3.5-3.5 3.5 3.5"/></svg>
+      <svg class="ghost-eye" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 10.7a2 2 0 0 0 2.7 2.7"/><path d="M9.9 5.2A10.6 10.6 0 0 1 12 5c5.4 0 9 5.2 9.5 7-.3 1.1-1.3 2.8-2.9 4.3"/><path d="M6.2 6.3C4.3 7.7 3 9.7 2.5 12c.6 2.3 4.2 7 9.5 7 1.4 0 2.7-.3 3.8-.8"/></svg>
+      <div class="art-label"><span class="num">01</span><span class="cn">一条消息的操作栏</span><span class="en">THE TOOLBAR</span></div>
+      <div class="toolbar-card">
+        <div class="msg-preview">
+          <span class="msg-avatar">AI</span>
+          <div class="msg-lines"><span style="width: 88%"></span><span style="width: 72%"></span><span style="width: 46%"></span></div>
+        </div>
+        <div class="divider"></div>
+        <div class="bar">
+          <span class="tool"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></span>
+          <span class="tool"><svg viewBox="0 0 24 24"><path d="M7 10v10H4V10h3Z"/><path d="M7 19h9.2a2 2 0 0 0 1.95-1.55l1.05-4.9A1.8 1.8 0 0 0 17.45 10H14l.45-4.2A1.7 1.7 0 0 0 12.75 4L7 10"/></svg></span>
+          <span class="tool"><svg viewBox="0 0 24 24"><path d="M17 14V4h3v10h-3Z"/><path d="M17 5H7.8a2 2 0 0 0-1.95 1.55l-1.05 4.9A1.8 1.8 0 0 0 6.55 14H10l-.45 4.2A1.7 1.7 0 0 0 11.25 20L17 14"/></svg></span>
+          <div class="focus-action fold">
+            <span class="focus-btn"><svg viewBox="0 0 24 24" stroke-width="1.95"><path d="M4 7.5h16"/><path d="M4 16.5h16"/><path d="m8.5 4 3.5 3.5L15.5 4"/><path d="m8.5 20 3.5-3.5 3.5 3.5"/></svg></span>
+            <div class="focus-copy"><b>折叠</b><small>仍留在上下文</small></div>
+          </div>
+          <div class="focus-action hide">
+            <span class="focus-btn"><svg viewBox="0 0 24 24" stroke-width="1.85"><path d="M3 3l18 18"/><path d="M10.6 10.7a2 2 0 0 0 2.7 2.7"/><path d="M9.9 5.2A10.6 10.6 0 0 1 12 5c5.4 0 9 5.2 9.5 7-.3 1.1-1.3 2.8-2.9 4.3"/><path d="M6.2 6.3C4.3 7.7 3 9.7 2.5 12c.6 2.3 4.2 7 9.5 7 1.4 0 2.7-.3 3.8-.8"/></svg></span>
+            <div class="focus-copy"><b>隐藏</b><small>移出后续上下文</small></div>
+          </div>
+          <span class="tool"><svg viewBox="0 0 24 24"><path d="M5 7h14"/><path d="M5 12h14"/><path d="M5 17h8"/></svg></span>
+          <span class="tool"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.1"/><circle cx="17" cy="6" r="2.1"/><circle cx="17" cy="18" r="2.1"/><path d="m8 11 7-4M8 13l7 4"/></svg></span>
+          <div class="usage"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.7"/><path d="M4.5 5.5v6c0 1.5 3.35 2.7 7.5 2.7s7.5-1.2 7.5-2.7v-6"/><path d="M4.5 11.5v6c0 1.5 3.35 2.7 7.5 2.7s7.5-1.2 7.5-2.7v-6"/></svg><span>用量 67.6M tok</span></div>
+          <div class="clock">13:42</div>
+        </div>
+      </div>
+      <div class="note-pill"><span class="check"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7"/></svg></span>原始日志始终保留 <em>— 不删除任何对话</em></div>
+      <div class="topic-stamp">
+        <div class="t1">TOPIC OPTIONS</div>
+        <div class="t2">整理成主题，<br>批量收起分支。</div>
+        <div class="t3"><i></i>选主干 / 调归类</div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span><b>B3DDD</b><span class="sep">/</span>DEEPSEEK HARNESS COMMUNITY PLUGIN</span>
+    <span>MIT · v0.1.0<span class="sep">·</span>github.com/B3DDD/dsh-hide-useless-conversations</span>
+  </footer>
+</div>
+</body>
+</html>

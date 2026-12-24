@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1200, initial-scale=1">
+<title>折叠还是隐藏 · 隐藏无用对话</title>
+<link rel="stylesheet" href="visual.css">
+<style>
+  body { width: 1200px; height: 640px; overflow: hidden; background: var(--paper); }
+  .page { position: relative; width: 1200px; height: 640px; overflow: hidden; padding: 26px 50px 18px; }
+  .page::before {
+    content: ""; position: absolute; inset: 0;
+    background:
+      radial-gradient(520px 300px at 10% 78%, rgba(49,87,245,.09), transparent 72%),
+      radial-gradient(500px 300px at 92% 74%, rgba(217,67,76,.075), transparent 72%);
+  }
+  header, main, footer { position: relative; z-index: 2; }
+  header { display: flex; align-items: center; justify-content: space-between; }
+  .brand-line img { width: 31px; height: 31px; }
+  .brand-line .brand-cn { font-size: 15px; }
+  .brand-line .brand-rule { height: 14px; }
+  .brand-line .brand-en { font-size: 9px; letter-spacing: .11em; }
+  .section-no { display: flex; align-items: center; gap: 9px; font-family: var(--mono); font-size: 10px; letter-spacing: .12em; color: var(--muted); }
+  .section-no b { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 7px; background: var(--ink); color: #fff; font-size: 10px; letter-spacing: 0; }
+  .intro { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 13px; }
+  h1 { margin: 0; font-family: var(--serif); font-weight: 900; font-size: 44px; line-height: 1.22; letter-spacing: -.035em; }
+  h1 .q { color: var(--blue); }
+  .sub { margin: 0 3px 5px 0; font-size: 15px; color: var(--muted); letter-spacing: .005em; white-space: nowrap; }
+  .sub b { color: var(--ink-2); font-weight: 650; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 14px; }
+  .mode {
+    position: relative; height: 355px; padding: 18px 20px 15px; border-radius: 20px; background: #fff;
+    box-shadow: 0 16px 36px rgba(19,23,34,.075), 0 1px 0 rgba(19,23,34,.04); overflow: hidden;
+  }
+  .mode.fold { border: 1px solid #cad6ff; }
+  .mode.hide { border: 1px solid #f1c5c8; }
+  .mode::before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 4px; }
+  .mode.fold::before { background: var(--blue); }
+  .mode.hide::before { background: var(--coral); }
+  .mode::after { content: ""; position: absolute; right: -40px; top: -42px; width: 190px; height: 190px; border-radius: 50%; pointer-events: none; }
+  .mode.fold::after { background: radial-gradient(circle, rgba(49,87,245,.11), transparent 67%); }
+  .mode.hide::after { background: radial-gradient(circle, rgba(217,67,76,.10), transparent 67%); }
+  .mode-head { display: flex; align-items: flex-start; gap: 13px; position: relative; z-index: 1; }
+  .mode-icon { width: 50px; height: 50px; border-radius: 15px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .mode.fold .mode-icon { background: var(--blue); color: #fff; box-shadow: 0 8px 18px rgba(49,87,245,.24); }
+  .mode.hide .mode-icon { background: var(--coral-soft); color: var(--coral); border: 1px solid #f0bec1; }
+  .mode-icon svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+  .mode.fold .mode-icon svg { stroke-width: 1.9; }
+  .mode.hide .mode-icon svg { stroke-width: 1.8; }
+  .mode-title { display: flex; align-items: baseline; gap: 9px; }
+  .mode-title h2 { margin: 0; font-family: var(--serif); font-size: 30px; line-height: 1.2; font-weight: 900; letter-spacing: -.025em; }
+  .mode.fold .mode-title h2 { color: var(--blue-deep); }
+  .mode.hide .mode-title h2 { color: var(--coral-deep); }
+  .mode-title span { font-family: var(--mono); font-size: 8.5px; letter-spacing: .11em; font-weight: 600; }
+  .mode.fold .mode-title span { color: var(--blue); }
+  .mode.hide .mode-title span { color: var(--coral); }
+  .mode-tag { margin: 3px 0 0; font-size: 13px; line-height: 1.5; font-weight: 650; color: var(--ink-2); }
+  .mode-tag small { font-weight: 450; color: var(--muted); font-size: 12px; margin-left: 4px; }
+
+  .rows { margin-top: 13px; border-top: 1px solid var(--line-soft); }
+  .row { display: flex; align-items: center; justify-content: space-between; min-height: 42px; padding: 0 3px; border-bottom: 1px solid var(--line-soft); }
+  .row:last-child { border-bottom: none; }
+  .row .label { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
+  .row .label i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); display: block; }
+  .row .value { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; color: var(--ink); }
+  .row .value svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .mode.fold .row.key .value { color: var(--blue-deep); }
+  .mode.fold .row.key .value::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); margin-right: 1px; }
+  .mode.hide .row.key .value { color: var(--coral-deep); }
+  .mode.hide .row.key .value::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--coral); margin-right: 1px; }
+  .row .aside { margin-left: 5px; font-size: 11px; font-weight: 500; color: var(--muted); }
+  .next { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 10px; border-radius: 9px; font-size: 11px; line-height: 1.3; }
+  .mode.fold .next { background: #f0f4ff; color: var(--blue-deep); }
+  .mode.hide .next { background: #fff2f2; color: var(--coral-deep); }
+  .next .next-label { opacity: .72; font-weight: 500; }
+  .next .next-arrow { font-family: var(--mono); font-weight: 700; opacity: .62; }
+  .next .next-result { font-weight: 700; }
+
+  .keep {
+    display: flex; align-items: center; gap: 11px; margin-top: 12px; height: 44px; padding: 0 14px;
+    background: var(--ink); color: #fff; border-radius: 13px; box-shadow: 0 10px 24px rgba(19,23,34,.16);
+  }
+  .keep .ic { display: inline-flex; width: 24px; height: 24px; border-radius: 7px; background: rgba(255,255,255,.1); align-items: center; justify-content: center; color: var(--amber); flex: none; }
+  .keep svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .keep strong { font-size: 12.5px; font-weight: 700; }
+  .keep span { font-size: 12px; color: #afb9ce; }
+  .keep .right { margin-left: auto; font-family: var(--mono); font-size: 8.5px; letter-spacing: .1em; color: #8793ac; }
+  footer { margin-top: 10px; display: flex; justify-content: space-between; font-family: var(--mono); font-size: 9px; letter-spacing: .1em; color: var(--muted); }
+  footer b { color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="brand-line">
+      <img src="../icon.svg" alt="">
+      <span class="brand-cn">隐藏无用对话</span>
+      <span class="brand-rule"></span>
+      <span class="brand-en">HIDE USELESS CONVERSATIONS</span>
+    </div>
+    <div class="section-no"><b>02</b>FOLD VS HIDE</div>
+  </header>
+  <div class="intro">
+    <h1>折叠，还是<span class="q">隐藏</span>？</h1>
+    <p class="sub">一个只管眼睛，一个<b>连上下文一起拿走</b>。</p>
+  </div>
+  <div class="cards">
+    <article class="mode fold">
+      <div class="mode-head">
+        <div class="mode-icon"><svg viewBox="0 0 24 24"><path d="M4 7.5h16"/><path d="M4 16.5h16"/><path d="m8.5 4 3.5 3.5L15.5 4"/><path d="m8.5 20 3.5-3.5 3.5 3.5"/></svg></div>
+        <div>
+          <div class="mode-title"><h2>折叠</h2><span>FOLD AWAY</span></div>
+          <p class="mode-tag">眼不见为净，但依然在场。<small>最轻的一层收起。</small></p>
+        </div>
+      </div>
+      <div class="rows">
+        <div class="row"><span class="label"><i></i>聊天流</span><span class="value">收起，不占视线</span></div>
+        <div class="row key"><span class="label"><i></i>后续模型上下文</span><span class="value">仍会带上</span></div>
+        <div class="row"><span class="label"><i></i>原始事件日志</span><span class="value">完整保留</span></div>
+        <div class="row"><span class="label"><i></i>如何恢复</span><span class="value">点一下展开<span class="aside">随时可逆</span></span></div>
+      </div>
+      <div class="next"><span class="next-label">下一次模型请求</span><span class="next-arrow">→</span><span class="next-result">仍会带上这段消息</span></div>
+    </article>
+    <article class="mode hide">
+      <div class="mode-head">
+        <div class="mode-icon"><svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 10.7a2 2 0 0 0 2.7 2.7"/><path d="M9.9 5.2A10.6 10.6 0 0 1 12 5c5.4 0 9 5.2 9.5 7-.3 1.1-1.3 2.8-2.9 4.3"/><path d="M6.2 6.3C4.3 7.7 3 9.7 2.5 12c.6 2.3 4.2 7 9.5 7 1.4 0 2.7-.3 3.8-.8"/></svg></div>
+        <div>
+          <div class="mode-title"><h2>隐藏</h2><span>TAKE IT OUT</span></div>
+          <p class="mode-tag">不仅看不见，也不再跟着上下文走。<small>主线更轻。</small></p>
+        </div>
+      </div>
+      <div class="rows">
+        <div class="row"><span class="label"><i></i>聊天流</span><span class="value">收起，不占视线</span></div>
+        <div class="row key"><span class="label"><i></i>后续模型上下文</span><span class="value">移出，不再发送</span></div>
+        <div class="row"><span class="label"><i></i>原始事件日志</span><span class="value">完整保留</span></div>
+        <div class="row"><span class="label"><i></i>如何恢复</span><span class="value">仅恢复显示<span class="aside">不会自动回到上下文</span></span></div>
+      </div>
+      <div class="next"><span class="next-label">下一次模型请求</span><span class="next-arrow">→</span><span class="next-result">不再包含这段消息</span></div>
+    </article>
+  </div>
+  <div class="keep">
+    <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M6.5 7v12h11V7"/><path d="M9 7V4h6v3"/><path d="M10 11v4M14 11v4"/></svg></span>
+    <strong>两种方式都不删除日志。</strong><span>隐藏只是不让模型在后续请求里再看到它；原始事件一直可追溯。</span>
+    <span class="right">LOG STAYS · CONTEXT IS CURATED</span>
+  </div>
+  <footer>
+    <span><b>隐藏无用对话</b> · Hide useless conversations</span>
+    <span>DSH PLUGIN · v0.1.0 · MIT</span>
+  </footer>
+</div>
+</body>
+</html>

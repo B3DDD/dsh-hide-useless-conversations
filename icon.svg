@@ -1,23 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Conversation pruner">
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Hide useless conversations">
   <defs>
-    <linearGradient id="bg" x1="8" y1="4" x2="58" y2="62" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#14233F"/>
-      <stop offset="1" stop-color="#09111F"/>
+    <linearGradient id="cp-bg" x1="8" y1="3" x2="57" y2="63" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1B2337"/>
+      <stop offset="1" stop-color="#0B101A"/>
     </linearGradient>
-    <linearGradient id="mint" x1="18" y1="14" x2="49" y2="52" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#77E6D2"/>
-      <stop offset="1" stop-color="#3DB6C9"/>
+    <linearGradient id="cp-blue" x1="10" y1="22" x2="30" y2="42" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4268FF"/>
+      <stop offset="1" stop-color="#294BDB"/>
+    </linearGradient>
+    <linearGradient id="cp-card" x1="6" y1="17" x2="58" y2="47" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F1F4FB"/>
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
-  <path d="M21 13v38" stroke="url(#mint)" stroke-width="3.4" stroke-linecap="round"/>
-  <circle cx="21" cy="13" r="3.2" fill="#77E6D2"/>
-  <path d="M21 24c7.5 0 11 2.8 11 8.2V38" stroke="url(#mint)" stroke-width="3.2" stroke-linecap="round"/>
-  <circle cx="32" cy="41" r="3" fill="#77E6D2"/>
-  <path d="M21 34c8.5 0 14 3 14 9" stroke="#5B779C" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="2.6 5.4"/>
-  <path d="M21 34h-0.5" stroke="#5B779C"/>
-  <path d="M14 45.5h14" stroke="#FFB86B" stroke-width="2.4" stroke-linecap="round"/>
-  <path d="M39 19l10 10m0-10L39 29" stroke="#FFB86B" stroke-width="3" stroke-linecap="round"/>
-  <circle cx="44" cy="24" r="2" fill="#FFD9AB"/>
-  <path d="M41 40h9m0 0l-3.2-3.2M50 40l-3.2 3.2" stroke="#5B779C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect width="64" height="64" rx="15" fill="url(#cp-bg)"/>
+  <rect x=".65" y=".65" width="62.7" height="62.7" rx="14.4" fill="none" stroke="#FFFFFF" stroke-opacity=".12" stroke-width="1.1"/>
+  <!-- The host's message toolbar, reduced to its two new actions. -->
+  <rect x="5.5" y="16.5" width="53" height="31" rx="10.5" fill="url(#cp-card)"/>
+  <rect x="6" y="17" width="52" height="30" rx="10" fill="none" stroke="#CFD7E8" stroke-width=".8"/>
+  <rect x="10" y="22" width="20" height="20" rx="6" fill="url(#cp-blue)"/>
+  <rect x="34" y="22" width="20" height="20" rx="6" fill="#FFE9EA"/>
+  <rect x="34" y="22" width="20" height="20" rx="6" fill="none" stroke="#F5C7C9" stroke-width=".7"/>
+  <!-- collapse: arrows folding toward two lines -->
+  <g transform="translate(11.25 23.25) scale(.73)" fill="none" stroke="#FFFFFF" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 7.5h16"/>
+    <path d="M4 16.5h16"/>
+    <path d="m8.5 4 3.5 3.5L15.5 4"/>
+    <path d="m8.5 20 3.5-3.5 3.5 3.5"/>
+  </g>
+  <!-- hide: eye with slash -->
+  <g transform="translate(35.25 23.25) scale(.73)" fill="none" stroke="#D93B45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 3l18 18"/>
+    <path d="M10.6 10.7a2 2 0 0 0 2.7 2.7"/>
+    <path d="M9.9 5.2A10.6 10.6 0 0 1 12 5c5.4 0 9 5.2 9.5 7-.3 1.1-1.3 2.8-2.9 4.3"/>
+    <path d="M6.2 6.3C4.3 7.7 3 9.7 2.5 12c.6 2.3 4.2 7 9.5 7 1.4 0 2.7-.3 3.8-.8"/>
+  </g>
+  <path d="M25 48.5h14" stroke="#FFFFFF" stroke-opacity=".24" stroke-width="1" stroke-linecap="round"/>
+  <circle cx="22" cy="48.5" r="1.15" fill="#6F84B7"/>
+  <circle cx="42" cy="48.5" r="1.15" fill="#E57077"/>
 </svg>

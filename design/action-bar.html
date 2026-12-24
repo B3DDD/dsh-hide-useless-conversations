@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1200, initial-scale=1">
+<title>消息操作栏 · 隐藏无用对话</title>
+<link rel="stylesheet" href="visual.css">
+<style>
+  body { width: 1200px; height: 560px; overflow: hidden; background: var(--paper); }
+  .page { position: relative; width: 1200px; height: 560px; overflow: hidden; padding: 29px 50px 20px; }
+  .page::before {
+    content: ""; position: absolute; inset: 0;
+    background:
+      radial-gradient(600px 280px at 83% 11%, rgba(49,87,245,.10), transparent 68%);
+  }
+  header, main, footer { position: relative; z-index: 2; }
+  header { display: flex; align-items: center; justify-content: space-between; }
+  .brand-line img { width: 31px; height: 31px; }
+  .brand-line .brand-cn { font-size: 15px; }
+  .brand-line .brand-rule { height: 14px; }
+  .brand-line .brand-en { font-size: 9px; letter-spacing: .11em; }
+  .section-no { display: flex; align-items: center; gap: 9px; font-family: var(--mono); font-size: 10px; letter-spacing: .12em; color: var(--muted); }
+  .section-no b { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 7px; background: var(--ink); color: #fff; font-size: 10px; letter-spacing: 0; }
+  main { padding-top: 23px; }
+  h1 { margin: 0; font-family: var(--serif); font-weight: 900; font-size: 44px; line-height: 1.28; letter-spacing: -.035em; color: var(--ink); }
+  h1 .under { background: linear-gradient(transparent 74%, var(--amber) 74%, var(--amber) 92%, transparent 92%); padding: 0 3px 0 1px; }
+  .sub { margin: 7px 0 0; font-size: 15.5px; line-height: 1.6; color: var(--muted); letter-spacing: .005em; }
+  .sub b { color: var(--ink-2); font-weight: 650; }
+  .strip {
+    margin-top: 17px; height: 177px; width: 100%; padding: 24px 28px 16px; display: flex; align-items: center; justify-content: center;
+    background: #fff; border: 1px solid rgba(19,23,34,.09); border-radius: 23px;
+    box-shadow: 0 22px 45px rgba(19,23,34,.12), 0 2px 0 rgba(19,23,34,.04);
+  }
+  .bar { display: flex; align-items: flex-start; justify-content: center; gap: 17px; width: 100%; }
+  .tool { width: 36px; height: 46px; flex: none; display: flex; align-items: center; justify-content: center; color: #6f788a; }
+  .tool svg { width: 29px; height: 29px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .usage { display: flex; align-items: center; gap: 7px; height: 46px; flex: none; color: #6f788a; white-space: nowrap; }
+  .usage svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+  .usage span { font-size: 15px; letter-spacing: .005em; }
+  .clock { display: flex; align-items: center; height: 46px; color: #7b8494; font-size: 15px; padding-left: 2px; white-space: nowrap; }
+  .focus-action { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 126px; flex: none; padding: 0 4px; }
+  .focus-btn { position: relative; width: 54px; height: 54px; border-radius: 16px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .focus-btn svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+  .focus-action.fold .focus-btn { background: var(--blue); color: #fff; box-shadow: 0 10px 21px rgba(49,87,245,.28); }
+  .focus-action.hide .focus-btn { background: var(--coral-soft); color: var(--coral); border: 1px solid #f0bec1; }
+  .focus-action.fold .focus-btn svg { stroke-width: 1.85; }
+  .focus-action.hide .focus-btn svg { stroke-width: 1.75; }
+  .focus-copy { text-align: center; white-space: nowrap; line-height: 1.25; }
+  .focus-copy b { display: block; font-size: 17px; font-weight: 800; margin-bottom: 2px; letter-spacing: .01em; }
+  .focus-copy small { display: block; font-size: 11.5px; font-weight: 500; color: var(--muted); }
+  .focus-action.fold .focus-copy b { color: var(--blue-deep); }
+  .focus-action.hide .focus-copy b { color: var(--coral-deep); }
+
+  .callouts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  .callout { position: relative; display: flex; align-items: flex-start; gap: 12px; min-height: 108px; padding: 14px 17px 14px 15px; border-radius: 15px; border: 1px solid; }
+  .callout.fold { background: var(--blue-soft); border-color: #cbd6ff; }
+  .callout.hide { background: var(--coral-soft); border-color: #f4c8cb; }
+  .callout .glyph { width: 36px; height: 36px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .callout.fold .glyph { background: var(--blue); color: #fff; }
+  .callout.hide .glyph { background: var(--coral); color: #fff; }
+  .callout .glyph svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+  .callout h2 { margin: 0 0 3px; font-size: 15px; line-height: 1.3; font-weight: 750; letter-spacing: .01em; }
+  .callout.fold h2 { color: var(--blue-deep); }
+  .callout.hide h2 { color: var(--coral-deep); }
+  .callout p { margin: 0; font-size: 12.5px; line-height: 1.65; color: var(--ink-2); }
+  .callout p b { font-weight: 700; }
+  .callout .tag { position: absolute; right: 13px; top: 13px; font-family: var(--mono); font-size: 8.5px; letter-spacing: .1em; opacity: .62; }
+  .callout.fold .tag { color: var(--blue-deep); }
+  .callout.hide .tag { color: var(--coral-deep); }
+  footer { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; font-family: var(--mono); font-size: 9px; letter-spacing: .1em; color: var(--muted); }
+  footer b { color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="brand-line">
+      <img src="../icon.svg" alt="">
+      <span class="brand-cn">隐藏无用对话</span>
+      <span class="brand-rule"></span>
+      <span class="brand-en">HIDE USELESS CONVERSATIONS</span>
+    </div>
+    <div class="section-no"><b>01</b>MESSAGE ACTION BAR</div>
+  </header>
+  <main>
+    <h1>工具栏里，多了两个<span class="under">安静的动作</span>。</h1>
+    <p class="sub">不用设置，不用输入命令——就在你刚读完的那条消息下面。<b>点一下，就能把它从视线里、或从后续上下文里收起来。</b></p>
+    <div class="strip">
+      <div class="bar">
+        <span class="tool"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></span>
+        <span class="tool"><svg viewBox="0 0 24 24"><path d="M7 10v10H4V10h3Z"/><path d="M7 19h9.2a2 2 0 0 0 1.95-1.55l1.05-4.9A1.8 1.8 0 0 0 17.45 10H14l.45-4.2A1.7 1.7 0 0 0 12.75 4L7 10"/></svg></span>
+        <span class="tool"><svg viewBox="0 0 24 24"><path d="M17 14V4h3v10h-3Z"/><path d="M17 5H7.8a2 2 0 0 0-1.95 1.55l-1.05 4.9A1.8 1.8 0 0 0 6.55 14H10l-.45 4.2A1.7 1.7 0 0 0 11.25 20L17 14"/></svg></span>
+        <div class="focus-action fold">
+          <span class="focus-btn"><svg viewBox="0 0 24 24"><path d="M4 7.5h16"/><path d="M4 16.5h16"/><path d="m8.5 4 3.5 3.5L15.5 4"/><path d="m8.5 20 3.5-3.5 3.5 3.5"/></svg></span>
+          <div class="focus-copy"><b>折叠</b><small>仍留在上下文</small></div>
+        </div>
+        <div class="focus-action hide">
+          <span class="focus-btn"><svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 10.7a2 2 0 0 0 2.7 2.7"/><path d="M9.9 5.2A10.6 10.6 0 0 1 12 5c5.4 0 9 5.2 9.5 7-.3 1.1-1.3 2.8-2.9 4.3"/><path d="M6.2 6.3C4.3 7.7 3 9.7 2.5 12c.6 2.3 4.2 7 9.5 7 1.4 0 2.7-.3 3.8-.8"/></svg></span>
+          <div class="focus-copy"><b>隐藏</b><small>移出后续上下文</small></div>
+        </div>
+        <span class="tool"><svg viewBox="0 0 24 24"><path d="M5 7h14"/><path d="M5 12h14"/><path d="M5 17h8"/></svg></span>
+        <span class="tool"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.1"/><circle cx="17" cy="6" r="2.1"/><circle cx="17" cy="18" r="2.1"/><path d="m8 11 7-4M8 13l7 4"/></svg></span>
+        <div class="usage"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.7"/><path d="M4.5 5.5v6c0 1.5 3.35 2.7 7.5 2.7s7.5-1.2 7.5-2.7v-6"/><path d="M4.5 11.5v6c0 1.5 3.35 2.7 7.5 2.7s7.5-1.2 7.5-2.7v-6"/></svg><span>用量 67.6M tok</span></div>
+        <div class="clock">13:42</div>
+      </div>
+    </div>
+    <div class="callouts">
+      <div class="callout fold">
+        <div class="glyph"><svg viewBox="0 0 24 24" stroke-width="1.9"><path d="M4 7.5h16"/><path d="M4 16.5h16"/><path d="m8.5 4 3.5 3.5L15.5 4"/><path d="m8.5 20 3.5-3.5 3.5 3.5"/></svg></div>
+        <div>
+          <h2>折叠 · 只收起界面</h2>
+          <p>消息从聊天流里消失，<b>仍然进入后续模型上下文</b>。适合已经看过、暂时不想再见到它，但之后仍可能引用的内容。随时可以展开。</p>
+        </div>
+        <span class="tag">STAYS IN CONTEXT</span>
+      </div>
+      <div class="callout hide">
+        <div class="glyph"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M3 3l18 18"/><path d="M10.6 10.7a2 2 0 0 0 2.7 2.7"/><path d="M9.9 5.2A10.6 10.6 0 0 1 12 5c5.4 0 9 5.2 9.5 7-.3 1.1-1.3 2.8-2.9 4.3"/><path d="M6.2 6.3C4.3 7.7 3 9.7 2.5 12c.6 2.3 4.2 7 9.5 7 1.4 0 2.7-.3 3.8-.8"/></svg></div>
+        <div>
+          <h2>隐藏 · 一起移出后续上下文</h2>
+          <p>消息从聊天流收起，也<b>不再进入后续模型上下文</b>；<b>原始日志完整保留</b>。适合已经解决、后面不必再带着的分支。之后可「恢复显示」，但不会自动回到上下文。</p>
+        </div>
+        <span class="tag">OUT OF CONTEXT</span>
+      </div>
+    </div>
+  </main>
+  <footer>
+    <span><b>隐藏无用对话</b> · Hide useless conversations</span>
+    <span>DSH PLUGIN · v0.1.0 · MIT</span>
+  </footer>
+</div>
+</body>
+</html>
