@@ -4,7 +4,7 @@
 >
 > 把无用的对话从上下文里拿出来，把注意力留给主线。
 
-![License: MIT](https://img.shields.io/badge/license-MIT-3157f5.svg) ![DSH plugin](https://img.shields.io/badge/DSH-plugin-131722.svg)
+[![npm](https://img.shields.io/npm/v/dsh-hide-useless-conversations.svg)](https://www.npmjs.com/package/dsh-hide-useless-conversations) ![License: MIT](https://img.shields.io/badge/license-MIT-3157f5.svg) ![DSH plugin](https://img.shields.io/badge/DSH-plugin-131722.svg)
 
 ![隐藏无用对话封面：手动或自动地给上下文剪枝](assets/cover.png)
 
@@ -15,11 +15,14 @@
 ## 安装
 
 ```sh
-# 直接从 GitHub 安装（当前发布方式）
+# npm（推荐）
+dsh plugin add dsh-hide-useless-conversations
+
+# 或从 GitHub 安装
 dsh plugin add github:B3DDD/dsh-hide-useless-conversations
 ```
 
-也可以在 **DSH → 插件 → 添加插件** 中填写本仓库地址，或下载 [v0.1.0 Release](https://github.com/B3DDD/dsh-hide-useless-conversations/releases/tag/v0.1.0) 中的预构建 tarball 安装。npm 包发布尚未完成，请先使用 GitHub 安装。Desktop 端本地开发版与公开发布版包名不同，请勿同时启用两份。
+也可以在 **DSH → 插件 → 添加插件** 中填写本仓库地址，或下载 [v0.1.0 Release](https://github.com/B3DDD/dsh-hide-useless-conversations/releases/tag/v0.1.0) 中的预构建 tarball 安装。Desktop 端本地开发版与公开发布版包名不同，请勿同时启用两份。
 
 ## 为什么需要它
 
