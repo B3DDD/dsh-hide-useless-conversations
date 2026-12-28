@@ -2,6 +2,14 @@
 
 > **手动或自动地给上下文剪枝——烧了50亿TOKEN之后发自灵魂深处的感触！**
 
+## 0.1.2 — 2026-12-28
+
+- Compatibility update for **DeepSeek Harness 0.4.0-rc.1**.
+- `engines.dsh` now declares `^0.4.0-rc.1` (previous: `^0.3.0-rc.4`).
+- Revalidated Session APIs, `llm.prepareCall`, all four client slot registrations, real 0.4 Session logs, and the empty-system surface replacement tombstone against the installed 0.4.0-rc.1 packages.
+- No functional changes: manual collapse / hide, topic panel, local state and hidden-in-context semantics are unchanged.
+- DSH 0.3.x users should stay on `0.1.1`.
+
 ## 0.1.1 — 2026-12-24
 
 - Published to npm as `dsh-hide-useless-conversations@0.1.1`.

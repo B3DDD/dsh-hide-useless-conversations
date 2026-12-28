@@ -10,19 +10,21 @@
 
 一个给 **DeepSeek Harness（DSH）** 的社区插件。它不删除任何日志，只是在每条消息的操作栏里多给两个动作：**折叠**，眼不见为净但仍留在上下文；**隐藏**，同时移出后续模型上下文。再往上，是一块按主题整理、批量折叠分支的管理面板。
 
-> 当前版本 `0.1.1`，要求 DSH `0.3.0-rc.4` 或同一兼容系列，MIT 开源。v0.1.x 已实现**手动**折叠 / 隐藏与主题整理；**自动剪枝**是正在推进的设计目标。
+> 当前版本 `0.1.2`，面向 DSH `0.4.0-rc.1`（`engines.dsh: ^0.4.0-rc.1`），MIT 开源。v0.1.x 已实现**手动**折叠 / 隐藏与主题整理；**自动剪枝**是正在推进的设计目标。
+>
+> DSH `0.3.x` 用户请继续使用 `0.1.1`；`0.1.2` 起按 0.4 的 Session 与客户端接口重新验证。
 
 ## 安装
 
 ```sh
-# npm（推荐）
-dsh plugin add dsh-hide-useless-conversations
+# npm（推荐；首个 0.1.2 发布期内显式指定版本）
+dsh plugin add dsh-hide-useless-conversations@0.1.2
 
 # 或从 GitHub 安装
 dsh plugin add github:B3DDD/dsh-hide-useless-conversations
 ```
 
-也可以在 **DSH → 插件 → 添加插件** 中填写本仓库地址，或下载 [v0.1.1 Release](https://github.com/B3DDD/dsh-hide-useless-conversations/releases/tag/v0.1.1) 中的预构建 tarball 安装。Desktop 端本地开发版与公开发布版包名不同，请勿同时启用两份。
+也可以在 **DSH → 插件 → 添加插件** 中填写本仓库地址，或下载 [v0.1.2 Release](https://github.com/B3DDD/dsh-hide-useless-conversations/releases/tag/v0.1.2) 中的预构建 tarball 安装。Desktop 端本地开发版与公开发布版包名不同，请勿同时启用两份。
 
 ## 为什么需要它
 
@@ -117,12 +119,12 @@ node design/render-assets.mjs
 # 16 项单元 / HTTP / 客户端契约测试
 node --test --test-isolation=none tests/*.test.mjs
 
-# 使用已安装的 DSH 0.3.0-rc.5 会话代码校验表面替换、日志校验与派生消息
+# 使用已安装的 DSH 0.4.0-rc.1 会话代码校验表面替换、日志校验与派生消息
 $env:ELECTRON_RUN_AS_NODE = '1'
 & $env:DSH_NODE_EXECUTABLE scripts/real-surface-check.mjs
 ```
 
-桌面端实测已确认：标题栏入口、消息行两个动作与主题面板在运行中的 DSH 中可见；消息与主题的折叠 / 展开能实时更新聊天流、统计与提示；真实默认模型可生成主题选项。隐藏是单向上下文操作，完整隐藏闭环通过服务测试与已安装 DSH 原生 `validateSessionLog` / `foldSurface` / `deriveEventMessage` 校验。
+DSH 0.4.0-rc.1 实测已确认：客户端 slot 注册为 active（消息两个动作、标题栏入口、overlay 面板），标题栏统计与消息操作栏在运行中的 Desktop 窗口可见；旧版本留下的隐藏 tombstone 仍能从真实 0.4 Session 日志中被 `collectPrunedMarkers` 识别。隐藏是单向上下文操作，完整隐藏闭环通过 16 项测试与已安装 DSH 原生 `validateSessionLog` / `foldSurface` / `deriveEventMessage` 校验。
 
 实现细节见 [docs/DETAIL.md](docs/DETAIL.md)。
 

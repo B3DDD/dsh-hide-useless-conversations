@@ -20,4 +20,4 @@
 - 仅管理用户消息与助手文本回答。系统消息、工具过程和注入的运行时上下文不在列表中，也不会被隐藏操作改动。
 - 只对已经载入的实时 Session 执行隐藏；冷会话需先打开。
 - 隐藏不是“撤销”：若需要把被隐藏内容重新送入模型，请从原始日志新建/分叉会话。面板里「恢复显示」只恢复列表可见性，并标注“不在上下文”。
-- 隐藏使用 DSH 当前版本（0.3.0-rc.5 实测）允许的公开 surface replacement 形态，无自定义 Session 事件类型。
+- 隐藏使用 DSH 当前版本（0.4.0-rc.1 实测）允许的公开 surface replacement 形态，无自定义 Session 事件类型。读取路径仍基于 `sessionQuery.observeSession`、`sessions.flush` / `Session.surface.nodes` 与 `llm.prepareCall`。

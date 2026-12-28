@@ -6,12 +6,14 @@
  * and derived-message function — no mock implementation involved.
  */
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { buildPruneInput, extractTranscript, foldSurfaceNodes } from '../lib/transcript.js'
 
 const installDir = process.env.DSH_INSTALL_DIR
 if (!installDir) throw new Error('DSH_INSTALL_DIR is not set; run through DSH Desktop Node mode')
+const installedVersion = JSON.parse(fs.readFileSync(path.join(installDir, 'package.json'), 'utf8')).version
 const packages = path.resolve(installDir, '..', '..', '@deepseek-ai')
 const importPackage = async (name, entry = 'lib/index.js') =>
   import(pathToFileURL(path.join(packages, name, entry)).href)
@@ -79,7 +81,7 @@ assert.equal(source.reset, undefined)
 
 console.log(JSON.stringify({
   verifiedWithInstalledDsh: true,
-  packageDshVersion: '0.3.0-rc.5',
+  packageDshVersion: installedVersion,
   surfaceNodesBefore: 4,
   derivedMessagesAfter: derived.length,
   shadowedMessage: 'a1',
