@@ -141,7 +141,7 @@ export function makeLlm(responseText, calls = { count: 0 }) {
 }
 
 export async function makeService(options = {}) {
-  const directory = await mkdtemp(path.join(os.tmpdir(), 'conversation-pruner-'))
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'less-context-buttons-'))
   const session = new MockSession('session-1', makeConversation())
   const sessionMap = new Map([[session.id, session]])
   const sessions = {

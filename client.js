@@ -1,11 +1,11 @@
 /**
- * dsh-hide-useless-conversations — Client half.
+ * less-context-buttons — Client half.
  *
  * Two message-row actions, one session-header launcher, and a topic-based
  * pruning panel. The host remains authoritative for every state transition.
  */
 window.__ModuleLoader__.load({
-  id: 'dsh-hide-useless-conversations',
+  id: 'less-context-buttons',
   factory(require) {
     const React = require('react')
     const h = React.createElement
@@ -13,7 +13,7 @@ window.__ModuleLoader__.load({
       Fragment, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore,
     } = React
 
-    const API = '/conversation-pruner/api'
+    const API = '/less-context-buttons/api'
     const EMPTY_ENTRY = Object.freeze({ status: 'idle', data: null, error: null, loading: false, fetchedAt: 0 })
 
     const PATHS = {
@@ -1189,7 +1189,7 @@ window.__ModuleLoader__.load({
           style.textContent = CSS
           document.head.appendChild(style)
           return () => { style.remove() }
-        }, 'conversation-pruner: styles')
+        }, 'less-context-buttons: styles')
 
         ctx.effect(() => {
           const timer = setInterval(() => {
@@ -1200,22 +1200,22 @@ window.__ModuleLoader__.load({
             clearInterval(timer)
             if (toastTimer) { clearTimeout(toastTimer); toastTimer = null }
           }
-        }, 'conversation-pruner: live refresh')
+        }, 'less-context-buttons: live refresh')
 
         ctx.slots.inject('conversation.chat.user-actions', () => ctx.slots.register({
-          name: 'conversation.chat.user-actions', id: 'conversation-pruner-message-actions', order: 12,
+          name: 'conversation.chat.user-actions', id: 'less-context-buttons-message-actions', order: 12,
         }, (props) => h(MessageActionSlot, { sessionId: props.sessionId, messageId: props.messageId })))
 
         ctx.slots.inject('conversation.chat.assistant-actions', () => ctx.slots.register({
-          name: 'conversation.chat.assistant-actions', id: 'conversation-pruner-message-actions', order: 12,
+          name: 'conversation.chat.assistant-actions', id: 'less-context-buttons-message-actions', order: 12,
         }, (props) => h(MessageActionSlot, { sessionId: props.sessionId, messageId: props.messageId })))
 
         ctx.slots.inject('conversation.session.header.actions', () => ctx.slots.register({
-          name: 'conversation.session.header.actions', id: 'conversation-pruner-launcher', order: 70,
+          name: 'conversation.session.header.actions', id: 'less-context-buttons-launcher', order: 70,
         }, (props) => h(HeaderLauncher, { sessionId: props.sessionId })))
 
         ctx.slots.inject('shell.overlay', () => ctx.slots.register({
-          name: 'shell.overlay', id: 'conversation-pruner-overlay', order: 80,
+          name: 'shell.overlay', id: 'less-context-buttons-overlay', order: 80,
         }, OverlayHost))
       },
     }

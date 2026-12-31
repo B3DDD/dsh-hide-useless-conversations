@@ -2,7 +2,7 @@ import { createPrunerApi, API_PREFIX } from './lib/http.js'
 import { ConversationPrunerService } from './lib/service.js'
 import { PrunerStore } from './lib/store.js'
 
-export const name = 'conversation-pruner'
+export const name = 'less-context-buttons'
 export const inject = ['sessions', 'sessionQuery']
 
 /**
@@ -19,7 +19,7 @@ export function apply(ctx, config = {}) {
     getDefaultModel: () => ctx.get('agentDefaultModel'),
   })
   service.init().catch((error) => {
-    try { ctx.logger?.warn?.('[conversation-pruner] state load failed:', error) } catch { /* best effort */ }
+    try { ctx.logger?.warn?.('[less-context-buttons] state load failed:', error) } catch { /* best effort */ }
   })
 
   ctx.inject(['webServer'], (webCtx) => {
@@ -29,7 +29,7 @@ export function apply(ctx, config = {}) {
         path: API_PREFIX,
         handler: createPrunerApi(service, { logger: ctx.logger }),
       }),
-      'conversation-pruner: same-origin JSON API',
+      'less-context-buttons: same-origin JSON API',
     )
   })
 }

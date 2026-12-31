@@ -1,5 +1,5 @@
 {
-  "name": "dsh-hide-useless-conversations",
+  "name": "less-context-buttons",
   "version": "0.1.2",
   "type": "module",
   "description": "手动或自动地给上下文剪枝——烧了50亿TOKEN之后发自灵魂深处的感触！Hide useless conversations in DeepSeek Harness: collapse a message from the transcript or hide it from later model context, then curate topics, pick a main thread, and batch-collapse or hide branches.",
@@ -8,11 +8,11 @@
   "icon": "icon.svg",
   "repository": {
     "type": "git",
-    "url": "https://github.com/B3DDD/dsh-hide-useless-conversations.git"
+    "url": "https://github.com/B3DDD/less-context-buttons.git"
   },
-  "homepage": "https://github.com/B3DDD/dsh-hide-useless-conversations#readme",
+  "homepage": "https://github.com/B3DDD/less-context-buttons#readme",
   "bugs": {
-    "url": "https://github.com/B3DDD/dsh-hide-useless-conversations/issues"
+    "url": "https://github.com/B3DDD/less-context-buttons/issues"
   },
   "keywords": [
     "deepseek",

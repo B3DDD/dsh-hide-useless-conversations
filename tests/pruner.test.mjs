@@ -55,7 +55,7 @@ test('hide replaces the surface node with an empty pruner system tombstone and k
     assert.deepEqual(tombstone.sourceEventSeqs, [originalAssistantSeq])
     assert.deepEqual(tombstone.data.message.content, [])
     assert.deepEqual(tombstone.data.message.source.sections, [])
-    assert.equal(tombstone.data.message.source.prunedBy, 'conversation-pruner')
+    assert.equal(tombstone.data.message.source.prunedBy, 'less-context-buttons')
     assert.equal(tombstone.data.message.source.prunedMessageId, 'a1')
     assert.equal(env.session.surface.nodes.includes(originalAssistantSeq), false)
     assert.equal(env.session.deriveMessages().some((m) => m.content.some((b) => b.text?.includes('Windows Hello'))), false)

@@ -4,7 +4,7 @@
 >
 > 把无用的对话从上下文里拿出来，把注意力留给主线。
 
-[![npm](https://img.shields.io/npm/v/dsh-hide-useless-conversations.svg)](https://www.npmjs.com/package/dsh-hide-useless-conversations) ![License: MIT](https://img.shields.io/badge/license-MIT-3157f5.svg) ![DSH plugin](https://img.shields.io/badge/DSH-plugin-131722.svg)
+[![npm](https://img.shields.io/npm/v/less-context-buttons.svg)](https://www.npmjs.com/package/less-context-buttons) ![License: MIT](https://img.shields.io/badge/license-MIT-3157f5.svg) ![DSH plugin](https://img.shields.io/badge/DSH-plugin-131722.svg)
 
 ![隐藏无用对话封面：手动或自动地给上下文剪枝](assets/cover.png)
 
@@ -18,13 +18,13 @@
 
 ```sh
 # npm（推荐；首个 0.1.2 发布期内显式指定版本）
-dsh plugin add dsh-hide-useless-conversations@0.1.2
+dsh plugin add less-context-buttons@0.1.2
 
 # 或从 GitHub 安装
-dsh plugin add github:B3DDD/dsh-hide-useless-conversations
+dsh plugin add github:B3DDD/less-context-buttons
 ```
 
-也可以在 **DSH → 插件 → 添加插件** 中填写本仓库地址，或下载 [v0.1.2 Release](https://github.com/B3DDD/dsh-hide-useless-conversations/releases/tag/v0.1.2) 中的预构建 tarball 安装。Desktop 端本地开发版与公开发布版包名不同，请勿同时启用两份。
+也可以在 **DSH → 插件 → 添加插件** 中填写本仓库地址，或下载 [v0.1.2 Release](https://github.com/B3DDD/less-context-buttons/releases/tag/v0.1.2) 中的预构建 tarball 安装。Desktop 端本地开发版与公开发布版包名不同，请勿同时启用两份。
 
 ## 为什么需要它
 
@@ -107,7 +107,7 @@ node design/render-assets.mjs
 ## 隐私、数据与边界
 
 - 仅管理**用户消息**与**助手文本回答**。系统提示、工具过程与自动注入上下文不在列表里，也不会被隐藏操作改动。
-- 主题归属、折叠与恢复显示状态保存在本机 `DSH_HOME/storages/conversation-pruner/state.v1.json`。
+- 主题归属、折叠与恢复显示状态保存在本机 `DSH_HOME/storages/less-context-buttons/state.v1.json`；旧版 `storages/conversation-pruner/` 中的状态会在首次启动时自动迁入。
 - 隐藏是单向的上下文操作：可在面板里「恢复显示」以便回看，但不会自动重新进入后续上下文。需要把隐藏内容送回模型时，请使用原始日志新建或分叉会话。
 - 当前实现只对已经载入的实时 Session 执行隐藏。
 - 主题整理会把**每段对话的摘要**交给当前 DSH 默认模型（超长对话最多取前 450 段、每段约 230 字）。不会把数据发往其他第三方服务。
